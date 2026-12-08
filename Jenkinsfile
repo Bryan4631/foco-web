@@ -41,8 +41,14 @@ pipeline {
 
         stage('Lint') {
             steps {
-                // Etapa `lint` del Dockerfile (oxlint). Los avisos no fallan; los errores si.
+                // Etapa `lint` del Dockerfile (oxlint y ESLint). Los avisos no fallan; los errores si.
                 sh 'docker build --target lint -t "$APP_NAME-lint:$SAFE_BRANCH" .'
+            }
+        }
+
+        stage('Security') {
+            steps {
+                sh 'docker build --target security --build-arg CACHEBUST="$BUILD_NUMBER" -t "$APP_NAME-security:$SAFE_BRANCH" .'
             }
         }
 

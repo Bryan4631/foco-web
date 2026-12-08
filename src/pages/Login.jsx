@@ -4,8 +4,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
 
 export default function Login() {
-  const [email, setEmail] = useState('demo@foco.cl');
-  const [password, setPassword] = useState('demo12345');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -76,7 +76,6 @@ export default function Login() {
           <p className="auth-switch">
             ¿No tienes cuenta? <Link to="/registro">Regístrate</Link>
           </p>
-          <p className="login-hint">Cuenta de demostración precargada</p>
         </div>
       </section>
     </div>

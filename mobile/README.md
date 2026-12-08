@@ -120,7 +120,4 @@ llama a la API y traducción de errores. Los tests del backend están en `foco-a
 
 ## Usuarios de prueba
 
-| Rol | Correo | Contraseña |
-| --- | --- | --- |
-| Usuario | `demo@foco.cl` | `demo12345` |
-| Administrador | `admin@foco.cl` | `admin12345` |
+Las contraseñas de las cuentas de prueba no se publican en el repositorio.

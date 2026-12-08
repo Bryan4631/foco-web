@@ -19,18 +19,35 @@ export default function Tareas() {
   const [area_id, setArea_id] = useState('');
   const [editId, setEditId] = useState(null);
   const [formErrors, setFormErrors] = useState({});
+  const [estado, setEstado] = useState('pendiente');
+
+  // Búsqueda, filtros y paginación (los resuelve la API)
+  const [filtros, setFiltros] = useState({ q: '', estado: '', prioridad: '', area_id: '' });
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [version, setVersion] = useState(0); // fuerza recargar tras guardar o eliminar
 
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    // Pequeña espera para no llamar a la API en cada tecla
+    const timer = setTimeout(fetchData, 300);
+    return () => clearTimeout(timer);
+  }, [filtros, page, version]);
 
   const fetchData = async () => {
     try {
       // Cargamos tareas y áreas al mismo tiempo
-      const [resTareas, resAreas] = await Promise.all([api.get('/tareas'), api.get('/areas')]);
+      // Solo se envían los filtros que tienen valor
+      const params = Object.fromEntries(Object.entries({ ...filtros, page }).filter(([, v]) => v !== ''));
+      const [resTareas, resAreas] = await Promise.all([api.get('/tareas', { params }), api.get('/areas')]);
+      const paginas = Number(resTareas.headers['x-total-pages'] || 1);
+      setTotal(Number(resTareas.headers['x-total-count'] || resTareas.data.length));
+      setTotalPages(Math.max(paginas, 1));
+      if (page > 1 && page > paginas) setPage(Math.max(paginas, 1));
+      setError('');
       setTareas(resTareas.data);
       setAreas(resAreas.data);
 
@@ -61,18 +78,19 @@ export default function Tareas() {
         prioridad,
         estimado_minutos,
         area_id,
+        estado,
       },
     };
 
     try {
       if (editId) {
-        const res = await api.put(`/tareas/${editId}`, payload);
-        setTareas(tareas.map((t) => (t.id === editId ? res.data : t)));
+        await api.put(`/tareas/${editId}`, payload);
       } else {
-        const res = await api.post('/tareas', payload);
-        setTareas([...tareas, res.data]);
+        await api.post('/tareas', payload);
+        setPage(1);
       }
       resetForm();
+      setVersion((v) => v + 1);
     } catch (err) {
       // Manejo de error 422
       if (err.response?.status === 422) {
@@ -87,7 +105,7 @@ export default function Tareas() {
     if (!window.confirm('¿Seguro que quieres eliminar esta tarea?')) return;
     try {
       await api.delete(`/tareas/${id}`);
-      setTareas(tareas.filter((t) => t.id !== id));
+      setVersion((v) => v + 1);
     } catch (err) {
       alert('Error al eliminar la tarea.');
     }
@@ -100,6 +118,7 @@ export default function Tareas() {
     setEstimado_minutos(tarea.estimado_minutos || 60);
     setArea_id(tarea.area_id);
     setEditId(tarea.id);
+    setEstado(tarea.estado || 'pendiente');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -109,7 +128,14 @@ export default function Tareas() {
     setPrioridad('media');
     setEstimado_minutos(60);
     setEditId(null);
+    setEstado('pendiente');
     setFormErrors({});
+  };
+
+  // Al cambiar un filtro se vuelve a la primera página
+  const cambiarFiltro = (campo) => (e) => {
+    setFiltros({ ...filtros, [campo]: e.target.value });
+    setPage(1);
   };
 
   const getArea = (id) => areas.find((a) => a.id === id);
@@ -182,6 +208,15 @@ export default function Tareas() {
           </div>
 
           <div className="field">
+            <label htmlFor="estado">Estado</label>
+            <select id="estado" value={estado} onChange={(e) => setEstado(e.target.value)}>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_curso">En curso</option>
+              <option value="hecha">Hecha</option>
+            </select>
+          </div>
+
+          <div className="field">
             <label htmlFor="estimado">Estimado (minutos)</label>
             <input
               id="estimado"
@@ -206,6 +241,45 @@ export default function Tareas() {
         </div>
       </form>
 
+      <div className="panel" style={{ marginTop: 24 }}>
+        <h3 className="panel-title">Buscar y filtrar</h3>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="q">Buscar</label>
+            <input id="q" type="search" value={filtros.q} onChange={cambiarFiltro('q')} placeholder="Título o descripción" />
+          </div>
+          <div className="field">
+            <label htmlFor="f-estado">Estado</label>
+            <select id="f-estado" value={filtros.estado} onChange={cambiarFiltro('estado')}>
+              <option value="">Todos</option>
+              <option value="pendiente">Pendiente</option>
+              <option value="en_curso">En curso</option>
+              <option value="hecha">Hecha</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-prioridad">Prioridad</label>
+            <select id="f-prioridad" value={filtros.prioridad} onChange={cambiarFiltro('prioridad')}>
+              <option value="">Todas</option>
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="f-area">Área</label>
+            <select id="f-area" value={filtros.area_id} onChange={cambiarFiltro('area_id')}>
+              <option value="">Todas</option>
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
       {/* Tabla de tareas */}
       <div className="table-wrap" style={{ marginTop: 24 }}>
         <table>
@@ -223,7 +297,7 @@ export default function Tareas() {
               <tr>
                 <td colSpan="5">
                   <div className="empty" style={{ border: 'none' }}>
-                    Aún no tienes tareas. Crea la primera arriba.
+                    No hay tareas que mostrar.
                   </div>
                 </td>
               </tr>
@@ -267,6 +341,18 @@ export default function Tareas() {
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="form-actions" style={{ alignItems: 'center' }}>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          Anterior
+        </button>
+        <span>
+          Página {page} de {totalPages} · {total} tareas
+        </span>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+          Siguiente
+        </button>
       </div>
     </>
   );
