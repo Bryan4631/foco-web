@@ -120,12 +120,7 @@ npm run build
 
 ## 12. Credenciales de prueba
 
-| Rol | Correo | Contraseña |
-| --- | --- | --- |
-| Usuario | `demo@foco.cl` | `demo12345` |
-| Administrador | `admin@foco.cl` | `admin12345` |
-
-El usuario demo viene con áreas, tareas y bloques de ejemplo (datos semilla de la API).
+Las contraseñas de las cuentas de prueba no se publican en el repositorio.
 
 ## 13. Roles (Tarea 2)
 
@@ -140,3 +135,15 @@ muestra *"Acceso denegado"*. La matriz de permisos está en el README de
 La app móvil (React Native + Expo) vive en la carpeta [`mobile/`](./mobile) de este repositorio y
 consume la misma API. Ver [`mobile/README.md`](./mobile/README.md) para pantallas, instalación,
 autenticación móvil y tests.
+
+## 15. Funcionalidades avanzadas
+
+Dashboard con métricas y búsqueda, filtros y paginación de tareas, disponibles en web y móvil.
+
+## 16. CI/CD y deploy
+
+Jenkins ejecuta: instalación (`npm ci`), lint (oxlint y ESLint), `npm audit` y build. La rama `production` se despliega automáticamente.
+
+## 17. Documentación del proyecto
+
+Arquitectura, modelo de datos, API, decisiones técnicas, performance y seguridad: ver el README y `docs/` de [`foco-api`](https://github.com/Bryan4631/foco-api).

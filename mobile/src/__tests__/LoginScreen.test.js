@@ -25,10 +25,10 @@ describe('LoginScreen', () => {
     await render(<LoginScreen />);
 
     await fireEvent.changeText(screen.getByLabelText('Correo'), 'demo@foco.cl');
-    await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'demo12345');
+    await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave-de-prueba');
     await fireEvent.press(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
-    await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('demo@foco.cl', 'demo12345'));
+    await waitFor(() => expect(mockLogin).toHaveBeenCalledWith('demo@foco.cl', 'clave-de-prueba'));
   });
 
   test('si la API responde 401 muestra "Correo o contraseña incorrectos"', async () => {
@@ -47,7 +47,7 @@ describe('LoginScreen', () => {
     await render(<LoginScreen />);
 
     await fireEvent.changeText(screen.getByLabelText('Correo'), 'demo@foco.cl');
-    await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'demo12345');
+    await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'clave-de-prueba');
     await fireEvent.press(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
     expect(await screen.findByText(/No hay conexión con el servidor/)).toBeTruthy();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Banner, Button, FormField } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -40,6 +40,11 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.logo}>
+            <View style={styles.logoRing}>
+              <View style={styles.logoDot} />
+            </View>
+          </View>
           <Text style={styles.title}>Foco</Text>
           <Text style={styles.subtitle}>Organiza tus estudios y tu emprendimiento</Text>
 
@@ -73,6 +78,9 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 24, justifyContent: 'center', flexGrow: 1 },
-  title: { fontSize: 36, fontWeight: '800', color: colors.primary },
-  subtitle: { color: colors.muted, marginBottom: 28 },
+  logo: { alignSelf: 'center', width: 64, height: 64, borderRadius: 18, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  logoRing: { width: 34, height: 34, borderRadius: 17, borderWidth: 3, borderColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  logoDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: '#fff' },
+  title: { fontSize: 34, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  subtitle: { color: colors.muted, marginBottom: 32, textAlign: 'center' },
 });

@@ -1,4 +1,4 @@
-import { NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -10,8 +10,14 @@ import TareaDetalleScreen from './src/screens/TareaDetalleScreen';
 import TareaFormScreen from './src/screens/TareaFormScreen';
 import TareasScreen from './src/screens/TareasScreen';
 import UsuariosScreen from './src/screens/UsuariosScreen';
+import { colors } from './src/theme';
 
 const Stack = createNativeStackNavigator();
+
+const tema = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, primary: colors.primaryText, background: colors.bg, card: colors.bg, text: colors.text, border: colors.border },
+};
 
 function Navigation() {
   const { user, loading, isAdmin } = useAuth();
@@ -19,7 +25,7 @@ function Navigation() {
   if (loading) return <LoadingView text="Iniciando..." />;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={tema}>
       <Stack.Navigator>
         {user ? (
           // Con sesión: pantallas de la app. Si la API responde 401, user pasa a null
@@ -45,7 +51,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <Navigation />
-        <StatusBar style="auto" />
+        <StatusBar style="light" />
       </AuthProvider>
     </SafeAreaProvider>
   );

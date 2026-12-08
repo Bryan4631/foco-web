@@ -17,7 +17,7 @@ export default function PerfilScreen() {
     <View style={styles.container}>
       <Text style={styles.nombre}>{user?.nombre}</Text>
       <Text style={styles.email}>{user?.email}</Text>
-      <View style={[styles.badge, isAdmin && { backgroundColor: '#ede9fe' }]}>
+      <View style={[styles.badge, isAdmin && { backgroundColor: colors.primary }]}>
         <Text style={styles.badgeText}>{isAdmin ? 'Administrador' : 'Usuario'}</Text>
       </View>
 
@@ -32,6 +32,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg, padding: 24 },
   nombre: { fontSize: 26, fontWeight: '800', color: colors.text },
   email: { color: colors.muted, marginBottom: 12 },
-  badge: { alignSelf: 'flex-start', backgroundColor: '#dbeafe', paddingVertical: 4, paddingHorizontal: 12, borderRadius: 14 },
+  badge: { alignSelf: 'flex-start', backgroundColor: colors.primarySoft, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 14 },
   badgeText: { fontWeight: '600', color: colors.text },
 });

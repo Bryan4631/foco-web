@@ -6,37 +6,33 @@ import { fmtFecha, hoy } from '../utils/format';
 
 export default function Dashboard() {
   const [areas, setAreas] = useState([]);
-  const [tareas, setTareas] = useState([]);
-  const [bloques, setBloques] = useState([]);
+  const [metricas, setMetricas] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Carga resumen; si algo falla, simplemente muestra 0 (no rompe el panel)
+  // Las métricas las calcula la API (GET /dashboard); no se descargan todas las tareas
   useEffect(() => {
     const load = async () => {
-      const [a, t, b] = await Promise.allSettled([
-        api.get('/areas'),
-        api.get('/tareas'),
-        api.get('/bloques'),
-      ]);
-      if (a.status === 'fulfilled') setAreas(a.value.data);
-      if (t.status === 'fulfilled') setTareas(t.value.data);
-      if (b.status === 'fulfilled') setBloques(b.value.data);
-      setLoading(false);
+      try {
+        const [m, a] = await Promise.all([api.get('/dashboard'), api.get('/areas')]);
+        setMetricas(m.data);
+        setAreas(a.data);
+      } catch {
+        setError('No se pudieron cargar las métricas.');
+      } finally {
+        setLoading(false);
+      }
     };
     load();
   }, []);
 
   const getArea = (id) => areas.find((a) => a.id === id);
-
-  const proximas = tareas
-    .filter((t) => t.fecha_limite)
-    .sort((x, y) => String(x.fecha_limite).localeCompare(String(y.fecha_limite)))
-    .slice(0, 5);
+  const proximas = metricas?.proximas ?? [];
 
   const stats = [
-    { to: '/areas', label: 'Áreas', value: areas.length, hint: 'Estudio, trabajo, personal…', icon: <IconFolder /> },
-    { to: '/tareas', label: 'Tareas', value: tareas.length, hint: 'Pendientes por organizar', icon: <IconCheck /> },
-    { to: '/bloques', label: 'Bloques de horario', value: bloques.length, hint: 'Tu semana fija', icon: <IconCalendar /> },
+    { to: '/areas', label: 'Áreas', value: metricas?.total_areas ?? 0, hint: 'Estudio, trabajo, personal…', icon: <IconFolder /> },
+    { to: '/tareas', label: 'Tareas', value: metricas?.total_tareas ?? 0, hint: 'En todas tus áreas', icon: <IconCheck /> },
+    { to: '/bloques', label: 'Bloques de horario', value: metricas?.total_bloques ?? 0, hint: 'Tu semana fija', icon: <IconCalendar /> },
   ];
 
   return (
@@ -60,6 +56,46 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
+
+      {metricas && (
+        <>
+          <div className="stats-grid">
+            {[
+              ['Completado', `${metricas.porcentaje_completado}%`, `${metricas.por_estado.hecha} tareas hechas`],
+              ['Vencidas', metricas.vencidas, 'Sin terminar y fuera de plazo'],
+              ['Horas pendientes', Math.round(metricas.minutos_pendientes / 60), 'Según tus estimaciones'],
+            ].map(([label, value, hint]) => (
+              <div key={label} className="stat-card">
+                <div className="stat-top">
+                  <span>{label}</span>
+                </div>
+                <div className="stat-value">{value}</div>
+                <div className="stat-hint">{hint}</div>
+              </div>
+            ))}
+          </div>
+
+          <section className="panel">
+            <h3 className="panel-title">Distribución de tareas</h3>
+            <p>
+              Pendientes: {metricas.por_estado.pendiente} · En curso: {metricas.por_estado.en_curso} · Hechas:{' '}
+              {metricas.por_estado.hecha}
+            </p>
+            {metricas.por_area.map((a) => (
+              <div key={a.id} className="upcoming-item">
+                <div className="upcoming-main">
+                  <span className="dot" style={{ background: a.color }} />
+                  <span className="upcoming-title">{a.nombre}</span>
+                </div>
+                <progress value={a.total} max={metricas.total_tareas} />
+                <span>{a.total}</span>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
 
       <section className="panel">
         <h3 className="panel-title">Próximas fechas límite</h3>

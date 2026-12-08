@@ -1,4 +1,4 @@
-import { IconLogo, IconFolder, IconCheck, IconCalendar, IconSparkle } from './Icons';
+import { IconLogo, IconFolder, IconCheck, IconCalendar } from './Icons';
 
 // Panel izquierdo compartido por las pantallas de Login y Registro
 export default function AuthHero() {
@@ -31,10 +31,6 @@ export default function AuthHero() {
         <li>
           <span className="stat-icon"><IconCalendar /></span>
           Bloques de horario fijo para cada día de la semana
-        </li>
-        <li>
-          <span className="stat-icon"><IconSparkle /></span>
-          Próximamente: planificación semanal asistida por IA
         </li>
       </ul>
     </section>

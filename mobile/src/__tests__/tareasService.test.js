@@ -28,13 +28,22 @@ describe('tareasService', () => {
   });
 
   test('listTareas solo manda todos=true cuando se pide (vista de admin)', async () => {
-    api.get.mockResolvedValue({ data: [] });
+    api.get.mockResolvedValue({ data: [], headers: {} });
 
     await listTareas();
     expect(api.get).toHaveBeenLastCalledWith('/tareas', { params: {} });
 
     await listTareas({ todos: true });
     expect(api.get).toHaveBeenLastCalledWith('/tareas', { params: { todos: true } });
+  });
+
+  test('listTareas envía los filtros y lee el total de páginas', async () => {
+    api.get.mockResolvedValue({ data: [], headers: { 'x-total-pages': '3' } });
+
+    const result = await listTareas({ q: 'rails', estado: 'hecha', page: 2 });
+
+    expect(api.get).toHaveBeenLastCalledWith('/tareas', { params: { q: 'rails', estado: 'hecha', page: 2 } });
+    expect(result.totalPages).toBe(3);
   });
 
   test('deleteTarea usa DELETE sobre /tareas/:id', async () => {
