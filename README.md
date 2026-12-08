@@ -106,7 +106,7 @@ En producción se define en el build del despliegue (Jenkins). No hay secretos e
 
 ## 10. Tests
 
-El frontend aún no tiene tests automatizados. Se verifica con el linter y el build:
+La app móvil tiene tests con Jest (`cd mobile && npm test`). La web no tiene tests automatizados y se verifica con el linter y el build:
 
 ```bash
 npm run lint
@@ -142,7 +142,8 @@ Dashboard con métricas y búsqueda, filtros y paginación de tareas, disponible
 
 ## 16. CI/CD y deploy
 
-Jenkins ejecuta: instalación (`npm ci`), lint (oxlint y ESLint), `npm audit` y build. La rama `production` se despliega automáticamente.
+- **GitHub Actions** (`.github/workflows/ci.yml`): en cada pull request y en cada push a `main` o `production` ejecuta lint (oxlint y ESLint), `npm audit` y build de la web, y los tests de la app móvil.
+- **Jenkins** (`Jenkinsfile`): valida, construye y despliega la rama `production`.
 
 ## 17. Documentación del proyecto
 
