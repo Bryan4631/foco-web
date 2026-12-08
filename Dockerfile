@@ -19,6 +19,11 @@ FROM deps AS lint
 COPY . .
 RUN npm run lint
 
+# Validación de seguridad de dependencias. CACHEBUST evita reutilizar un resultado antiguo.
+FROM deps AS security
+ARG CACHEBUST=0
+RUN echo "$CACHEBUST" && npm audit --audit-level=high
+
 FROM deps AS build
 COPY . .
 ARG VITE_API_URL=https://apifoco.frubilarz.cl/api/v1
